@@ -11,7 +11,8 @@ import numpy as np, cv2, torch, torch.nn as nn, torch.nn.functional as F
 sys.path.insert(0, os.path.dirname(__file__)); import cam
 from carve_multi import Station, par, HERE
 from scipy.ndimage import binary_dilation, distance_transform_edt, label
-torch.backends.cuda.matmul.allow_tf32 = True; dev = "cuda"
+# ROCm: TF32 off (hipBLASLt rejects it on RDNA4 and retries every matmul without it)
+torch.backends.cuda.matmul.allow_tf32 = torch.version.hip is None; dev = "cuda"
 SC = 50.0  # mm per normalised unit
 
 def arg(a, k, d): return type(d)(a[a.index(k) + 1]) if k in a else d

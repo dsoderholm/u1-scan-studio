@@ -22,7 +22,8 @@ import numpy as np, cv2, torch, torch.nn as nn, torch.nn.functional as F
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cam
 from neus_recon import ray_box, neus_alpha, weights_from_alpha, skew_exp, par
 import recon_data
-torch.backends.cuda.matmul.allow_tf32 = True; dev = "cuda"
+# ROCm: TF32 off (hipBLASLt rejects it on RDNA4 and retries every matmul without it)
+torch.backends.cuda.matmul.allow_tf32 = torch.version.hip is None; dev = "cuda"
 import torch._dynamo; torch._dynamo.config.cache_size_limit = 64
 SC = 50.0  # mm per normalised unit
 # U1_POSE_FROM=200: free the per-station pose corrections from that iteration (default: after 2000 / iters//4). Early
