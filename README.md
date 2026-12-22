@@ -8,7 +8,8 @@ No extra hardware: no motor, no electronics. Just the printer, two printed parts
 
 Windows 10/11, 64-bit, or Linux x86_64 (Ubuntu 22.04 or newer, Debian 12, Fedora 36 or similar).
 
-**Building the 3D model needs an NVIDIA graphics card** (CUDA; tested down to 4 GB).
+**Building the 3D model needs an NVIDIA graphics card** (CUDA; tested down to 4 GB), **or on Linux an AMD one**
+(ROCm, see [AMD graphics cards](#amd-graphics-cards-linux)).
 
 <p align="center">
   <img src="docs/media/scan_timelapse.gif" height="300" alt="The U1 camera's view during a scan, with the markers and the disc the app tracks in each photo">
@@ -104,8 +105,8 @@ the app measures the height before each scan and refuses objects that are too ta
 - **Printer:** Snapmaker U1, on the same network as the PC. Stock firmware or the extended (paxx12) firmware.
 - **Filament:** Black and white PLA for the turntable (about 245 g; other colors work, less reliably).
 - **PC for scanning:** Any Windows PC, or a Linux PC as above.
-- **PC for building the model:** An NVIDIA graphics card with CUDA (tested: RTX 3080 Ti 12 GB, RTX 3050 Mobile 4 GB). No NVIDIA card: scan on this PC, then **Export** the scan and build it on a PC that has one.
-- **Internet:** During setup only (about 150 MB, plus about 3 GB for model building).
+- **PC for building the model:** An NVIDIA graphics card with CUDA (tested: RTX 3080 Ti 12 GB, RTX 3050 Mobile 4 GB), or on Linux an AMD graphics card with ROCm (below). No such card: scan on this PC, then **Export** the scan and build it on a PC that has one.
+- **Internet:** During setup only (about 150 MB, plus about 3 GB for model building, or about 17 GB on an AMD card).
 
 ### Stock or extended firmware
 
@@ -119,6 +120,19 @@ Both scan and build the same models.
 | Install on the printer | The community firmware | Nothing |
 
 The app detects the firmware by itself.
+
+### AMD graphics cards (Linux)
+
+On Linux, model building also runs on an AMD graphics card, through PyTorch's ROCm build. Setup installs that build
+when it finds an AMD card with at least 4 GB of its own memory and no NVIDIA card. Integrated graphics in a Ryzen CPU
+do not count. The build brings its own ROCm, so the PC needs only the kernel's `amdgpu` driver and access to
+`/dev/kfd` (the `render` group on most distributions).
+
+- **Cards:** the ROCm build carries code for the Radeon RX 5000, 6000, 7000 and 9000 series. Tried so far: RX 9060 XT
+  16 GB.
+- **Disk:** about 17 GB, because it carries the libraries for every AMD GPU family.
+- **Windows:** not supported. Scan there, then build on Linux or on a PC with an NVIDIA card.
+- **Free graphics memory:** the build shares the card. Close games and local AI model servers before building.
 
 ## Install
 
@@ -137,7 +151,7 @@ setup.bat            (or: setup.bat -Gpu no   to skip model building)
 Start it from the Start menu, the desktop shortcut, or `U1 Scan Studio.bat`.
 
 **Linux:** unpack `U1ScanStudio-<version>-linux-x86_64.tar.gz` and run the installer. It needs no root. Model
-building is added when an NVIDIA driver is found (`--gpu no` skips it).
+building is added when an NVIDIA driver or an AMD graphics card (4 GB or more) is found (`--gpu no` skips it).
 ```
 tar -xzf U1ScanStudio-<version>-linux-x86_64.tar.gz
 cd u1-scan-studio-<version>
@@ -216,6 +230,10 @@ Use **Export** in a scan's page. It packs the scan, with its backgrounds, into a
 - **Build button says it needs an NVIDIA graphics card:** export the scan and build it elsewhere. If the PC does
   have an NVIDIA card, run *Repair or add model building* from the Start menu (Linux: `./setup.sh --gpu yes` in
   the program folder).
+- **Linux, AMD card: "ROCm: False" at the end of setup, or no graphics card found:** check that
+  `HSA_OVERRIDE_GFX_VERSION` is not set (`env | grep HSA`). Even set to the card's own version, it can leave ROCm
+  with no GPU at all. Also check that you can open `/dev/kfd` (`sudo usermod -aG render,video $USER`, then log in
+  again).
 - **Linux: snapshots instead of live video:** the app window on Linux cannot play the printer's H.264 video, so the
   Scan page shows snapshots, 2 per second. For live video, open `http://127.0.0.1:8765` in Chrome or Brave while
   the app runs.

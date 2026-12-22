@@ -302,7 +302,7 @@ $("#impFile").onchange = async (e) => {
 };
 $("#expBtn").onclick = async () => {
   if (!CUR) return;
-  if (!await ask({ title: `Export ${CUR.name}?`, text: "Packs the scan into a .zip (several hundred MB) to build it on a PC with an NVIDIA graphics card: there, My scans > Import scan.", ok: "Export" })) return;
+  if (!await ask({ title: `Export ${CUR.name}?`, text: "Packs the scan into a .zip (several hundred MB) to build it on a PC with an NVIDIA graphics card (or an AMD one on Linux): there, My scans > Import scan.", ok: "Export" })) return;
   try {
     const j = await post(`/api/scans/${encodeURIComponent(CUR.name)}/export`); toast("exporting… (Jobs shows the progress)", 6000);
     const wait = setInterval(async () => {
@@ -403,7 +403,7 @@ $("#openBtn").onclick = async () => { if (!CUR) return; const b = $("#openBtn");
 const PROC_TIME = { quick: "about 7 min", standard: "about 12 min", fine: "about 20 min" };   // one pass (TURNTABLE.md "Plush flaps", 2026-11-20)
 $("#procBtn").onclick = async () => {
   if (!CUR) return;
-  if (GPU && GPU.checked && !GPU.ok) { await ask({ title: "No model building on this PC", text: `${GPU.why[0].toUpperCase() + GPU.why.slice(1)}. Export the scan and build it on a PC with an NVIDIA graphics card (there: My scans > Import scan).`, ok: "OK", cancel: null, kind: "warn" }); return; }
+  if (GPU && GPU.checked && !GPU.ok) { await ask({ title: "No model building on this PC", text: `${GPU.why[0].toUpperCase() + GPU.why.slice(1)}. Export the scan and build it on a PC with an NVIDIA graphics card, or an AMD one on Linux (there: My scans > Import scan).`, ok: "OK", cancel: null, kind: "warn" }); return; }
   const det = $("#procDetail").value;
   const had = CUR.recons.some((r) => r.current);
   if (!await ask({ title: `Build the 3-D model of ${CUR.name}?`, text: `${det[0].toUpperCase() + det.slice(1)} detail, ${PROC_TIME[det]} on the GPU.${had ? " The current model is kept for comparison." : ""}`, ok: "Build" })) return;
@@ -680,8 +680,8 @@ let GPU = null;
   if (!GPU || !GPU.checked) { setTimeout(gpuTick, 3000); return; }
   if (!GPU.ok) {
     $("#gAuto").checked = false; $("#gAuto").disabled = true;
-    $("#gAutoHint").textContent = `No model building on this PC: ${GPU.why}. Scan here, then Export the scan (My scans) and build it on a PC with an NVIDIA graphics card.`;
-    $("#gAutoHint").classList.remove("hidden"); $("#procBtn").title = "needs an NVIDIA graphics card on this PC"; renderGuide();
+    $("#gAutoHint").textContent = `No model building on this PC: ${GPU.why}. Scan here, then Export the scan (My scans) and build it on a PC with an NVIDIA graphics card (or an AMD one on Linux).`;
+    $("#gAutoHint").classList.remove("hidden"); $("#procBtn").title = "needs an NVIDIA graphics card (or an AMD one on Linux) on this PC"; renderGuide();
     $("#procBtn").classList.remove("primary"); $("#expBtn").classList.add("primary");   // here: export is the way to a model
   }
 })();

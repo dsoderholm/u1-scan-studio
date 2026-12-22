@@ -1,0 +1,4 @@
+# Building the 3D model on an AMD graphics card (ROCm, Linux only). About 17 GB: the ROCm libraries for every AMD
+# GPU family come with it. torch brings its own triton (triton-rocm), so builds are torch.compile'd as with CUDA.
+--extra-index-url https://download.pytorch.org/whl/rocm7.14
+torch==2.14.0+rocm7.14
